@@ -1,0 +1,395 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  password      String
+  role          String    @default("user") // user, admin
+  credits       Float     @default(10.0) // Free credits on signup
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  apiKeys       ApiKey[]
+  usageLogs     UsageLog[]
+  conversations Conversation[]
+  payments      Payment[]
+  projects      Project[]
+  vibeAccess    VibeAccessRequest?
+  profile       UserProfile?
+  presentations Presentation[]
+
+  @@index([email])
+}
+
+// User Profile for Smart AI Context
+model UserProfile {
+  id              String    @id @default(cuid())
+  userId          String    @unique
+
+  // Personal Details
+  fullName        String?
+  nickname        String?
+  phone           String?
+  dateOfBirth     String?
+
+  // Professional Details
+  jobTitle        String?
+  department      String?
+  companyName     String?
+  managerName     String?
+  managerEmail    String?
+  workEmail       String?
+
+  // Contacts (JSON array of {name, email, relationship})
+  contacts        String    @default("[]")
+
+  // Preferences
+  preferredTone   String    @default("professional") // professional, friendly, formal, casual
+  preferredLanguage String  @default("en") // en, hi
+
+  // Common templates context
+  signatureStyle  String?   // How user signs off emails
+  companyAddress  String?
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ApiKey {
+  id          String    @id @default(cuid())
+  key         String    @unique
+  name        String
+  userId      String
+  isActive    Boolean   @default(true)
+  lastUsedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime?
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  usageLogs   UsageLog[]
+
+  @@index([key])
+  @@index([userId])
+}
+
+model Conversation {
+  id          String    @id @default(cuid())
+  title       String    @default("New Chat")
+  userId      String
+  model       String    @default("qwen2.5vl:7b")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages    Message[]
+
+  @@index([userId])
+}
+
+model Message {
+  id             String    @id @default(cuid())
+  conversationId String
+  role           String    // user, assistant, system
+  content        String
+  imageUrl       String?   // For image attachments
+  tokens         Int       @default(0)
+  status         String    @default("completed") // pending, generating, completed, failed
+  createdAt      DateTime  @default(now())
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@index([status])
+}
+
+model UsageLog {
+  id            String    @id @default(cuid())
+  userId        String
+  apiKeyId      String?
+  model         String
+  promptTokens  Int
+  outputTokens  Int
+  totalTokens   Int
+  cost          Float
+  endpoint      String    // chat, generate, embeddings
+  createdAt     DateTime  @default(now())
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  apiKey        ApiKey?   @relation(fields: [apiKeyId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([apiKeyId])
+  @@index([createdAt])
+}
+
+model Payment {
+  id              String    @id @default(cuid())
+  userId          String
+  amount          Float     // Amount in smallest currency unit (paise for INR, cents for USD)
+  amountDisplay   Float     // Amount in display format (rupees/dollars)
+  credits         Float     // Credits to be added
+  currency        String    @default("INR")
+  status          String    @default("pending") // pending, completed, failed, refunded
+
+  // Razorpay fields
+  razorpayOrderId   String?   @unique
+  razorpayPaymentId String?   @unique
+  razorpaySignature String?
+
+  // Legacy Stripe fields (for backward compatibility)
+  stripeId        String?   @unique
+
+  // Payment details
+  method          String?   // card, upi, netbanking, wallet
+  bank            String?   // Bank name if netbanking
+  wallet          String?   // Wallet name if wallet payment
+  vpa             String?   // UPI VPA if UPI payment
+  cardLast4       String?   // Last 4 digits if card
+  cardNetwork     String?   // Visa, Mastercard, etc.
+
+  // Metadata
+  description     String?
+  notes           String?   // JSON string for additional notes
+
+  createdAt       DateTime  @default(now())
+  completedAt     DateTime?
+
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invoice         Invoice?
+
+  @@index([userId])
+  @@index([razorpayOrderId])
+  @@index([razorpayPaymentId])
+  @@index([stripeId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Invoice {
+  id              String    @id @default(cuid())
+  paymentId       String    @unique
+  userId          String
+
+  // Invoice number (format: INV-YYYYMM-XXXX)
+  invoiceNumber   String    @unique
+
+  // Amounts
+  subtotal        Float
+  taxRate         Float     @default(18.0) // GST rate in India
+  taxAmount       Float
+  totalAmount     Float
+  currency        String    @default("INR")
+
+  // Billing details
+  billingName     String
+  billingEmail    String
+  billingAddress  String?
+  billingCity     String?
+  billingState    String?
+  billingZip      String?
+  billingCountry  String    @default("India")
+
+  // Company details (optional for B2B)
+  companyName     String?
+  gstin           String?   // GST Identification Number
+
+  // Item details
+  itemDescription String    // e.g., "Fomoa AI Credits - Pro Pack"
+  itemQuantity    Int       @default(1)
+  itemUnitPrice   Float
+
+  // PDF storage
+  pdfUrl          String?   // Path to generated PDF
+  pdfGeneratedAt  DateTime?
+
+  // Status
+  status          String    @default("generated") // generated, sent, paid, cancelled
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  payment         Payment   @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([invoiceNumber])
+  @@index([createdAt])
+}
+
+model Settings {
+  id              String  @id @default("global")
+  siteName        String  @default("Fomoa AI")
+  pricePerMToken  Float   @default(0.50) // $0.50 per million tokens
+  freeCredits     Float   @default(10.0)
+
+  // Stripe settings (legacy)
+  stripeEnabled   Boolean @default(false)
+  stripePublicKey String?
+  stripeSecretKey String?
+
+  // Razorpay settings
+  razorpayEnabled   Boolean @default(true)
+  razorpayKeyId     String?
+  razorpayKeySecret String?
+
+  // Invoice settings
+  invoicePrefix     String  @default("INV")
+  companyName       String  @default("Fomoa AI")
+  companyAddress    String  @default("India")
+  companyEmail      String  @default("billing@fomoa.cloud")
+  companyGstin      String? // Company GST number
+}
+
+// Vibe Coding Platform Models
+
+model Project {
+  id            String        @id @default(cuid())
+  name          String
+  description   String?
+  userId        String
+  template      String        @default("blank")
+  language      String        @default("typescript")
+  isPublic      Boolean       @default(false)
+  settings      String        @default("{}") // JSON settings
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  files         ProjectFile[]
+  executions    Execution[]
+
+  @@index([userId])
+}
+
+model ProjectFile {
+  id            String   @id @default(cuid())
+  projectId     String
+  path          String   // e.g., "/src/index.ts"
+  content       String
+  language      String?
+  isDirectory   Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, path])
+  @@index([projectId])
+}
+
+model Execution {
+  id            String   @id @default(cuid())
+  projectId     String
+  userId        String
+  language      String
+  code          String
+  output        String?
+  error         String?
+  runtime       String   // "browser" | "server"
+  duration      Int?     // milliseconds
+  createdAt     DateTime @default(now())
+
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([userId])
+}
+
+model ProjectTemplate {
+  id            String   @id @default(cuid())
+  name          String   @unique
+  displayName   String
+  description   String
+  language      String
+  files         String   // JSON initial file structure
+  icon          String?
+  isActive      Boolean  @default(true)
+}
+
+// Vibe Beta Access Requests
+model VibeAccessRequest {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  email         String
+  name          String?
+  reason        String?  // Why they want access
+  status        String   @default("pending") // pending, approved, rejected
+  reviewedBy    String?  // Admin who reviewed
+  reviewedAt    DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([userId])
+}
+
+// PPT Generator Models
+
+model Presentation {
+  id              String   @id @default(cuid())
+  userId          String
+  title           String
+  topic           String
+  sector          String   // tech, healthcare, finance, education, marketing, real-estate, legal, manufacturing
+  templateId      String?
+  style           String   @default("professional")
+  slideCount      Int
+  content         String   // JSON - Full slide data
+  pptxUrl         String?  // Stored file URL
+  thumbnail       String?  // Preview image base64 or URL
+  status          String   @default("draft") // draft, completed, shared
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages        PresentationMessage[]
+
+  @@index([userId])
+  @@index([sector])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model PresentationMessage {
+  id              String   @id @default(cuid())
+  presentationId  String
+  role            String   // user, assistant
+  content         String
+  action          String?  // edit_slide, add_slide, remove_slide, change_style, regenerate
+  slideIndex      Int?     // Which slide was affected
+  changes         String?  // JSON - What changed
+  createdAt       DateTime @default(now())
+
+  presentation    Presentation @relation(fields: [presentationId], references: [id], onDelete: Cascade)
+
+  @@index([presentationId])
+}
+
+model PptTemplate {
+  id              String   @id @default(cuid())
+  name            String   @unique
+  displayName     String
+  sector          String   // tech, healthcare, finance, education, marketing, real-estate, legal, manufacturing
+  description     String
+  thumbnail       String?  // Preview image
+  slideStructure  String   // JSON - Default slide layouts and order
+  colorScheme     String   // JSON - Colors, fonts, styles
+  aiPromptHints   String?  // JSON - Sector-specific AI prompting hints
+  isDefault       Boolean  @default(false)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+
+  @@index([sector])
+  @@index([isActive])
+}

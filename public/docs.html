@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Models Infrastructure Guide 2025-2026 | Fomoa Cloud</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #e4e4e4;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+        .nav-tab {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #888;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .nav-tab:hover, .nav-tab.active {
+            background: rgba(0, 212, 255, 0.15);
+            color: #00d4ff;
+            border-color: rgba(0, 212, 255, 0.3);
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h2 {
+            color: #00d4ff;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(180deg, #00d4ff, #7b2cbf);
+            border-radius: 2px;
+        }
+
+        h3 {
+            color: #a78bfa;
+            margin: 25px 0 15px 0;
+            font-size: 1.2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        th {
+            background: rgba(0, 212, 255, 0.15);
+            color: #00d4ff;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .highlight-row {
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .highlight-row:hover {
+            background: rgba(0, 212, 255, 0.15);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-success { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
+        .badge-warning { background: rgba(251, 191, 36, 0.2); color: #fbbf24; }
+        .badge-danger { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        .badge-info { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+        .badge-purple { background: rgba(139, 92, 246, 0.2); color: #a78bfa; }
+        .badge-pink { background: rgba(236, 72, 153, 0.2); color: #ec4899; }
+        .badge-cyan { background: rgba(6, 182, 212, 0.2); color: #06b6d4; }
+        .badge-orange { background: rgba(249, 115, 22, 0.2); color: #f97316; }
+
+        .model-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .model-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .model-name {
+            font-size: 1.3rem;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .model-type {
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .spec-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .spec-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .spec-label {
+            font-size: 0.75rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .spec-value {
+            font-size: 1.1rem;
+            color: #fff;
+            margin-top: 4px;
+        }
+
+        .price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #00d4ff;
+        }
+
+        .price-small {
+            font-size: 1rem;
+            color: #00d4ff;
+        }
+
+        .price-period {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(0, 212, 255, 0.1);
+        }
+
+        .card h4 {
+            color: #fff;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .card ul {
+            list-style: none;
+            color: #aaa;
+        }
+
+        .card ul li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card ul li:last-child {
+            border-bottom: none;
+        }
+
+        .card ul li::before {
+            content: '>';
+            color: #00d4ff;
+            font-weight: bold;
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin: 10px 5px;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .summary-box {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(123, 44, 191, 0.1));
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 20px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+
+        .summary-box h4 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8rem; }
+            table { display: block; overflow-x: auto; }
+            th, td { padding: 10px 12px; font-size: 0.85rem; }
+            .nav-tabs { flex-direction: column; }
+        }
+
+        .check { color: #22c55e; }
+        .cross { color: #ef4444; }
+        .warning { color: #fbbf24; }
+
+        .toc {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .toc h3 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+        }
+
+        .toc ul {
+            list-style: none;
+            column-count: 2;
+            column-gap: 30px;
+        }
+
+        .toc li {
+            padding: 5px 0;
+        }
+
+        .toc a {
+            color: #888;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .toc a:hover {
+            color: #00d4ff;
+        }
+
+        .api-only {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: #3b82f6;
+            display: inline-block;
+            margin-left: 10px;
+        }
+
+        .self-host {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: #22c55e;
+            display: inline-block;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Models Infrastructure Guide 2025-2026</h1>
+        <p class="subtitle">Complete Hardware Requirements, API Pricing & Deployment Guide | Fomoa Cloud Documentation</p>
+
+        <!-- Download Buttons -->
+        <div style="text-align: center; margin-bottom: 30px;">
+            <a href="ai-models-infrastructure.md" download class="download-btn">Download MD</a>
+            <a href="ai-models-infrastructure.pdf" download class="download-btn">Download PDF</a>
+            <a href="ai-models-infrastructure.json" download class="download-btn">Download JSON</a>
+        </div>
+
+        <!-- Table of Contents -->
+        <div class="toc">
+            <h3>Table of Contents</h3>
+            <ul>
+                <li><a href="#openai">1. OpenAI Models (GPT-5.1, GPT-5.2, GPT-OSS)</a></li>
+                <li><a href="#deepseek">2. DeepSeek Models (V3, R1)</a></li>
+                <li><a href="#llama">3. Meta Llama Models (3.3 405B)</a></li>
+                <li><a href="#claude">4. Anthropic Claude (Opus, Sonnet, Haiku)</a></li>
+                <li><a href="#gemini">5. Google Gemini (3 Pro, 2.5)</a></li>
+                <li><a href="#mistral">6. Mistral Models (Mixtral)</a></li>
+                <li><a href="#qwen">7. Qwen Models (2.5 Series)</a></li>
+                <li><a href="#hardware">8. GPU Hardware Costs</a></li>
+                <li><a href="#cloud">9. Cloud GPU Pricing</a></li>
+                <li><a href="#quickref">10. Quick Reference Tables</a></li>
+            </ul>
+        </div>
+
+        <!-- OpenAI Section -->
+        <div class="section" id="openai">
+            <h2>OpenAI Models</h2>
+
+            <!-- GPT-5.1 -->
+            <div class="model-card">
+                <div class="model-header">
+                    <div>
+                        <span class="model-name">GPT-5.1</span>
+                        <span class="api-only">API Only</span>
+                        <div class="model-type">Latest Flagship Model - November 2025</div>
+                    </div>
+                    <span class="badge badge-success">LATEST</span>
+                </div>
+                <div class="spec-grid">
+                    <div class="spec-item">
+                        <div class="spec-label">Context Window</div>
+                        <div class="spec-value">272K input / 128K output</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-label">Input Price</div>
+                        <div class="spec-value price-small">$1.25 / 1M tokens</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-label">Output Price</div>
+                        <div class="spec-value price-small">$10.00 / 1M tokens</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-label">Cached Input</div>
+                        <div class="spec-value price-small">$0.125 / 1M (90% off)</div>
+                    </div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <strong>Key Features:</strong> Adaptive Reasoning, 24-hour Extended Caching, Improved Coding, Multi-step Tool Invocation
+                </div>
+                <div style="margin-top: 10px;">
+                    <strong>Variants:</strong> GPT-5.1 Instant, GPT-5.1 Thinking, GPT-5.1 Pro
+                </div>
+            </div>
+
+            <!-- GPT-5.2 -->
+            <div class="model-card">
+                <div class="model-header">
+                    <div>
+                        <span class="model-name">GPT-5.2</span>
+                        <span class="api-only">API Only</span>
+                        <div class="model-type">Extended Context Model - December 2025</div>
+                    </div>
+                    <span class="badge badge-purple">NEWEST</span>
+                </div>
+                <div class="spec-grid">
+                    <div class="spec-item">
+                        <div class="spec-label">Context Window</div>
+                        <div class="spec-value">400K tokens</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-label">Input Price</div>
+                        <div class="spec-value price-small">$1.75 / 1M tokens</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-label">Output Price</div>
+                        <div class="spec-value price-small">$14.00 / 1M tokens</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-label">Cached Input</div>
+                        <div class="spec-value price-small">$0.18 / 1M tokens</div>
+                    </div>
+                </div>
+                <div style="margin-top: 10px;">
+                    <strong>Variants:</strong> Instant, Thinking, Pro (xhigh reasoning)
+                </div>
+            </div>
+
+            <!-- GPT-OSS Models -->
+            <h3>GPT-OSS Open Source Models (Self-Hostable)</h3>
+
+            <div class="model-card">
+                <div class="model-header">
+                    <div>
+                        <span class="model-name">GPT-OSS-20B</span>
+                        <span class="self-host">Self-Hostable</span>
+                        <div class="model-type">20.9B Parameters | MoE (4/32 experts) | Apache 2.0</div>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Precision</th>
+                            <th>VRAM Required</th>
+                            <th>Recommended GPU</th>
+                            <th>Est. Hardware Cost</th>
+                            <th>Performance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>FP16</td>
+                            <td>40GB</td>
+                            <td>A100 40GB</td>
+                            <td>$10,000-15,000</td>
+                            <td>80-100 t/s</td>
+                        </tr>
+                        <tr>
+                            <td>8-bit</td>
+                            <td>24GB</td>
+                            <td>RTX 4090</td>
+                            <td>$1,600-2,000</td>
+                            <td>50-70 t/s</td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td>4-bit</td>
+                            <td>14-16GB</td>
+                            <td>RTX 4070 Ti Super</td>
+                            <td>$800-1,000</td>
+                            <td>40-60 t/s</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="model-card">
+                <div class="model-header">
+                    <div>
+                        <span class="model-name">GPT-OSS-120B</span>
+                        <span class="self-host">Self-Hostable</span>
+                        <div class="model-type">120B Parameters | MoE (4/128 experts) | Apache 2.0</div>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Precision</th>
+                            <th>VRAM Required</th>
+                            <th>Recommended Setup</th>
+                            <th>Est. Hardware Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="highlight-row">
+                            <td>FP8</td>
+                            <td>80GB</td>
+                            <td>1x H100 80GB</td>
+                            <td>$30,000-40,000</td>
+                        </tr>
+                        <tr>
+                            <td>FP16</td>
+                            <td>160GB</td>
+                            <td>2x A100 80GB</td>
+                            <td>$30,000-40,000</td>
+                        </tr>
+                        <tr>
+                            <td>4-bit</td>
+                            <td>40GB</td>
+                            <td>2x RTX 4090</td>
+                            <td>$3,200-4,000</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- GPT Mini/Nano -->
+            <h3>Budget API Options</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>Input (per 1M)</th>
+                        <th>Output (per 1M)</th>
+                        <th>Best For</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>GPT-5-mini</strong></td>
+                        <td class="price-small">$0.25</td>
+                        <td class="price-small">$2.00</td>
+                        <td>Balanced cost/performance</td>
+                    </tr>
+                    <tr>
+                        <td><strong>GPT-5-nano</strong></td>
+                        <td class="price-small">$0.05</td>
+                        <td class="price-small">$0.40</td>
+                        <td>High-volume, simple tasks</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- DeepSeek Section -->
+        <div class="section" id="deepseek">
+            <h2>DeepSeek Models</h2>
+
+            <div class="model-card">
+                <div class="model-header">
+                    <div>
+                        <span class="model-name">DeepSeek-V3 / R1 (671B)</span>
+                        <span class="self-host">Self-Hostable</span>
+                        <div class="model-type">671B Total | 37B Active/Token | MoE Architecture</div>
+                    </div>
+                    <span class="badge badge-orange">OPEN SOURCE</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Precision</th>
+                            <th>VRAM Required</th>
+                            <th>Recommended Setup</th>
+                            <th>Est. Cost</th>
+                            <th>Performance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>FP8 (Recommended)</td>
+                            <td>700-750GB</td>
+                            <td>8x H100 80GB</td>
+                            <td>$240,000-320,000</td>
+                            <td>30-50 t/s</td>
+                        </tr>
+                        <tr>
+                            <td>BF16</td>
+                            <td>1.4TB</td>
+                            <td>16x H100 80GB</td>
+                            <td>$480,000-640,000</td>
+                            <td>40-60 t/s</td>
+                        </tr>
+                        <tr>
+                            <td>4-bit Quantized</td>
+                            <td>150-220GB</td>
+                            <td>4x H100 80GB</td>
+                            <td>$120,000-160,000</td>
+                            <td>20-30 t/s</td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td>CPU Only (IQ4_XS)</td>
+                            <td>384GB RAM</td>
+                            <td>Dual EPYC + DDR5</td>
+                            <td>$4,000-6,000</td>
+                            <td>5-8 t/s</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>DeepSeek Distilled Models</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>Parameters</th>
+                        <th>VRAM (4-bit)</th>
+                        <th>VRAM (FP16)</th>
+                        <th>Recommended GPU</th>
+                        <th>GPU Cost</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>R1-1.5B</strong></td>
+                        <td>1.5B</td>
+                        <td>CPU Only</td>
+                        <td>3GB</td>
+                        <td>No GPU needed</td>
+                        <td>$0</td>
+                    </tr>
+                    <tr>
+                        <td><strong>R1-7B</strong></td>
+                        <td>7B</td>
+                        <td>6GB</td>
+                        <td>14GB</td>
+                        <td>RTX 4060 8GB</td>
+                        <td>$300</td>
+                    </tr>
+                    <tr>
+                        <td><strong>R1-8B</strong></td>
+                        <td>8B</td>
+                        <td>6GB</td>
+                        <td>16GB</td>
+                        <td>RTX 4060 Ti 16GB</td>
+                        <td>$450</td>
+                    </tr>
+                    <tr class="highlight-row">
+                        <td><strong>R1-14B</strong></td>
+                        <td>14B</td>
+                        <td>10GB</td>
+                        <td>28GB</td>
+                        <td>RTX 4070 Ti Super</td>
+                        <td>$800</td>
+                    </tr>
+                    <tr>
+                        <td><strong>R1-32B</strong></td>
+                        <td>32B</td>
+                        <td>20GB</td>
+                        <td>64GB</td>
+                        <td>RTX 4090 24GB</td>
+                        <td>$1,600</td>
+                    </tr>
+                    <tr>
+                        <td><strong>R1-70B</strong></td>
+                        <td>70B</td>
+                        <td>40GB</td>
+                        <td>140GB</td>
+                        <td>2x RTX 4090</td>
+                        <td>$3,200</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Llama Section -->
+        <div class="section" id="llama">
+            <h2>Meta Llama Models</h2>
+
+            <div class="model-card">
+                <div class="model-header">
+                    <div>
+                        <span class="model-name">Llama 3.3 / 3.1 405B</span>
+                        <span class="self-host">Self-Hostable</span>
+                        <div class="model-type">405B Parameters | Dense Transformer | Llama 3 License</div>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Precision</th>
+                            <th>VRAM Required</th>
+                            <th>Recommended Setup</th>
+                            <th>Est. Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>FP16</td>
+                            <td>810-972GB</td>
+                            <td>16x H100 (2 nodes)</td>
+                            <td>$480,000+</td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td>FP8</td>
+                            <td>486GB</td>
+                            <td>8x H100 80GB</td>
+                            <td>$240,000-320,000</td>
+                        </tr>
+                        <tr>
+                            <td>4-bit</td>
+                            <td>243GB</td>
+                            <td>4x H100 80GB</td>
+                            <td>$120,000-160,000</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div style="margin-top: 15px;">
+                    <strong>Additional Requirements:</strong> 1.5TB System RAM, 4TB NVMe SSD, NVLink/InfiniBand interconnect
+                </div>
+            </div>
+
+            <h3>Llama 3.3 Smaller Variants</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>VRAM (FP16)</th>
+                        <th>VRAM (4-bit)</th>
+                        <th>Recommended GPU</th>
+                        <th>GPU Cost</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="highlight-row">
+                        <td><strong>Llama 3.3 8B</strong></td>
+                        <td>16GB</td>
+                        <td>6GB</td>
+                        <td>RTX 4060 Ti 16GB</td>
+                        <td>$450</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Llama 3.3 70B</strong></td>
+                        <td>140GB</td>
+                        <td>40GB</td>
+                        <td>2x RTX 4090 / A100 80GB</td>
+                        <td>$3,200-15,000</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Claude Section -->
+        <div class="section" id="claude">
+            <h2>Anthropic Claude Models</h2>
+            <p style="color: #888; margin-bottom: 20px;">Claude models are API-only (not self-hostable)</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>Context Window</th>
+                        <th>Input (per 1M)</th>
+                        <th>Output (per 1M)</th>
+                        <th>Best For</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Claude Opus 4.5</strong> <span class="badge badge-purple">FLAGSHIP</span></td>
+                        <td>200K (1M beta)</td>
+                        <td class="price-small">$5.00</td>
+                        <td class="price-small">$25.00</td>
+                        <td>Complex reasoning, research</td>
+                    </tr>
+                    <tr class="highlight-row">
+                        <td><strong>Claude Sonnet 4.5</strong> <span class="badge badge-success">BEST VALUE</span></td>
+                        <td>200K (1M beta)</td>
+                        <td class="price-small">$3.00</td>
+                        <td class="price-small">$15.00</td>
+                        <td>Coding, agents, balanced</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Claude Haiku 4.5</strong> <span class="badge badge-info">FASTEST</span></td>
+                        <td>200K</td>
+                        <td class="price-small">$1.00</td>
+                        <td class="price-small">$5.00</td>
+                        <td>Fast responses, high volume</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Feature Comparison</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Opus 4.5</th>
+                        <th>Sonnet 4.5</th>
+                        <th>Haiku 4.5</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Extended Thinking</td>
+                        <td><span class="check">Yes</span></td>
+                        <td><span class="check">Yes</span></td>
+                        <td><span class="check">Yes</span></td>
+                    </tr>
+                    <tr>
+                        <td>Effort Parameter</td>
+                        <td><span class="check">Yes</span></td>
+                        <td><span class="cross">No</span></td>
+                        <td><span class="cross">No</span></td>
+                    </tr>
+                    <tr>
+                        <td>1M Context (Beta)</td>
+                        <td><span class="check">Yes</span></td>
+                        <td><span class="check">Yes</span></td>
+                        <td><span class="cross">No</span></td>
+                    </tr>
+                    <tr>
+                        <td>Autonomous Operation</td>
+                        <td>30+ hours</td>
+                        <td>30+ hours</td>
+                        <td>Limited</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Gemini Section -->
+        <div class="section" id="gemini">
+            <h2>Google Gemini Models</h2>
+            <p style="color: #888; margin-bottom: 20px;">Gemini models are API-only (not self-hostable)</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>Context Window</th>
+                        <th>Input (per 1M)</th>
+                        <th>Output (per 1M)</th>
+                        <th>Features</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Gemini 3 Pro</strong> <span class="badge badge-purple">PREMIUM</span></td>
+                        <td>1M tokens</td>
+                        <td>Premium tier</td>
+                        <td>Premium tier</td>
+                        <td>Deep Think mode, multimodal</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Gemini 2.5 Pro</strong></td>
+                        <td>1M tokens</td>
+                        <td class="price-small">$1.25</td>
+                        <td class="price-small">$5.00</td>
+                        <td>Thinking capabilities</td>
+                    </tr>
+                    <tr class="highlight-row">
+                        <td><strong>Gemini 2.5 Flash</strong> <span class="badge badge-success">BEST VALUE</span></td>
+                        <td>1M tokens</td>
+                        <td class="price-small">$0.10</td>
+                        <td class="price-small">$0.40</td>
+                        <td>Fast, cost-effective</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Gemini Flash-Lite</strong> <span class="badge badge-cyan">CHEAPEST</span></td>
+                        <td>1M tokens</td>
+                        <td class="price-small">$0.075</td>
+                        <td class="price-small">$0.30</td>
+                        <td>Ultra-low cost</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Mistral Section -->
+        <div class="section" id="mistral">
+            <h2>Mistral Models</h2>
+
+            <div class="model-card">
+                <div class="model-header">
+                    <div>
+                        <span class="model-name">Mixtral 8x22B</span>
+                        <span class="self-host">Self-Hostable</span>
+                        <div class="model-type">141B Total | 39B Active/Token | Sparse MoE (8 experts)</div>
+                    </div>
+                    <span class="badge badge-warning">RETIRED - Use Mistral Small 3.2</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Precision</th>
+                            <th>VRAM Required</th>
+                            <th>Recommended Setup</th>
+                            <th>Est. Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>FP16</td>
+                            <td>263GB</td>
+                            <td>4x A100 80GB</td>
+                            <td>$60,000-80,000</td>
+                        </tr>
+                        <tr>
+                            <td>8-bit</td>
+                            <td>140GB</td>
+                            <td>2x A100 80GB</td>
+                            <td>$30,000-40,000</td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td>4-bit</td>
+                            <td>80GB</td>
+                            <td>1x H100 80GB</td>
+                            <td>$30,000-40,000</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="model-card">
+                <div class="model-header">
+                    <div>
+                        <span class="model-name">Mixtral 8x7B</span>
+                        <span class="self-host">Self-Hostable</span>
+                        <div class="model-type">46.7B Total | 12.9B Active/Token</div>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Precision</th>
+                            <th>VRAM/RAM</th>
+                            <th>Recommended Setup</th>
+                            <th>Est. Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>FP16</td>
+                            <td>94GB VRAM</td>
+                            <td>2x A100 40GB</td>
+                            <td>$20,000-30,000</td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td>5-bit</td>
+                            <td>32GB VRAM</td>
+                            <td>2x RTX 4090</td>
+                            <td>$3,200-4,000</td>
+                        </tr>
+                        <tr>
+                            <td>CPU Only</td>
+                            <td>32GB RAM</td>
+                            <td>32GB DDR5 system</td>
+                            <td>$1,000-1,500</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Qwen Section -->
+        <div class="section" id="qwen">
+            <h2>Qwen Models (Alibaba)</h2>
+
+            <div class="model-card">
+                <div class="model-header">
+                    <div>
+                        <span class="model-name">Qwen 2.5 72B</span>
+                        <span class="self-host">Self-Hostable</span>
+                        <div class="model-type">72B Parameters | 128K Context | Apache 2.0</div>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Precision</th>
+                            <th>VRAM Required</th>
+                            <th>Recommended Setup</th>
+                            <th>Est. Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>BF16</td>
+                            <td>144GB</td>
+                            <td>2x A100 80GB</td>
+                            <td>$30,000-40,000</td>
+                        </tr>
+                        <tr>
+                            <td>FP8</td>
+                            <td>72GB</td>
+                            <td>1x H100 80GB</td>
+                            <td>$30,000-40,000</td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td>4-bit</td>
+                            <td>36GB</td>
+                            <td>2x RTX 4090</td>
+                            <td>$3,200-4,000</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Qwen 2.5 Smaller Variants</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>VRAM (FP16)</th>
+                        <th>VRAM (4-bit)</th>
+                        <th>Recommended GPU</th>
+                        <th>GPU Cost</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Qwen 2.5 0.5B</strong></td>
+                        <td>1GB</td>
+                        <td>&lt;1GB</td>
+                        <td>Integrated GPU</td>
+                        <td>$0</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Qwen 2.5 1.5B</strong></td>
+                        <td>3GB</td>
+                        <td>1.5GB</td>
+                        <td>Any GPU</td>
+                        <td>$100+</td>
+                    </tr>
+                    <tr class="highlight-row">
+                        <td><strong>Qwen 2.5 7B</strong></td>
+                        <td>14GB</td>
+                        <td>6GB</td>
+                        <td>RTX 4060 8GB</td>
+                        <td>$300</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Qwen 2.5 14B</strong></td>
+                        <td>28GB</td>
+                        <td>10GB</td>
+                        <td>RTX 4070 Ti Super</td>
+                        <td>$800</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Qwen 2.5 32B</strong></td>
+                        <td>64GB</td>
+                        <td>20GB</td>
+                        <td>RTX 4090 24GB</td>
+                        <td>$1,600</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Hardware Costs Section -->
+        <div class="section" id="hardware">
+            <h2>GPU Hardware Purchase Costs</h2>
+
+            <div class="two-col">
+                <div>
+                    <h3>Data Center GPUs</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>GPU</th>
+                                <th>VRAM</th>
+                                <th>Purchase Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>NVIDIA H200</strong></td>
+                                <td>141GB HBM3e</td>
+                                <td>$35,000-45,000</td>
+                            </tr>
+                            <tr class="highlight-row">
+                                <td><strong>NVIDIA H100 SXM5</strong></td>
+                                <td>80GB HBM3</td>
+                                <td>$30,000-40,000</td>
+                            </tr>
+                            <tr>
+                                <td><strong>NVIDIA H100 PCIe</strong></td>
+                                <td>80GB HBM3</td>
+                                <td>$25,000-30,000</td>
+                            </tr>
+                            <tr>
+                                <td><strong>NVIDIA A100 80GB</strong></td>
+                                <td>80GB HBM2e</td>
+                                <td>$15,000-20,000</td>
+                            </tr>
+                            <tr>
+                                <td><strong>NVIDIA A100 40GB</strong></td>
+                                <td>40GB HBM2e</td>
+                                <td>$10,000-15,000</td>
+                            </tr>
+                            <tr>
+                                <td><strong>NVIDIA L40S</strong></td>
+                                <td>48GB GDDR6</td>
+                                <td>$8,000-12,000</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div>
+                    <h3>Consumer/Prosumer GPUs</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>GPU</th>
+                                <th>VRAM</th>
+                                <th>Purchase Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>RTX 5090</strong></td>
+                                <td>32GB GDDR7</td>
+                                <td>$2,000-2,500</td>
+                            </tr>
+                            <tr class="highlight-row">
+                                <td><strong>RTX 4090</strong></td>
+                                <td>24GB GDDR6X</td>
+                                <td>$1,600-2,000</td>
+                            </tr>
+                            <tr>
+                                <td><strong>RTX 4080 Super</strong></td>
+                                <td>16GB GDDR6X</td>
+                                <td>$1,000-1,200</td>
+                            </tr>
+                            <tr>
+                                <td><strong>RTX 4070 Ti Super</strong></td>
+                                <td>16GB GDDR6X</td>
+                                <td>$800-900</td>
+                            </tr>
+                            <tr>
+                                <td><strong>RTX 4060 Ti 16GB</strong></td>
+                                <td>16GB GDDR6</td>
+                                <td>$400-500</td>
+                            </tr>
+                            <tr>
+                                <td><strong>RTX 4060</strong></td>
+                                <td>8GB GDDR6</td>
+                                <td>$280-350</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <h3>Multi-GPU System Costs</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Configuration</th>
+                        <th>Total VRAM</th>
+                        <th>Est. System Cost</th>
+                        <th>Supported Models</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="highlight-row">
+                        <td>2x RTX 4090</td>
+                        <td>48GB</td>
+                        <td>$5,000-7,000</td>
+                        <td>Up to 70B quantized</td>
+                    </tr>
+                    <tr>
+                        <td>4x RTX 4090</td>
+                        <td>96GB</td>
+                        <td>$12,000-15,000</td>
+                        <td>Up to 70B full</td>
+                    </tr>
+                    <tr>
+                        <td>2x A100 80GB</td>
+                        <td>160GB</td>
+                        <td>$50,000-70,000</td>
+                        <td>Up to 120B full</td>
+                    </tr>
+                    <tr>
+                        <td>8x H100 80GB</td>
+                        <td>640GB</td>
+                        <td>$280,000-400,000</td>
+                        <td>Up to 405B FP8, 671B quantized</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Cloud GPU Pricing -->
+        <div class="section" id="cloud">
+            <h2>Cloud GPU Rental Pricing (January 2026)</h2>
+
+            <div class="two-col">
+                <div>
+                    <h3>H100 80GB Hourly Rates</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Provider</th>
+                                <th>Price/hr</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="highlight-row">
+                                <td>Vast.ai</td>
+                                <td class="price-small">$0.99-1.87</td>
+                                <td>Marketplace</td>
+                            </tr>
+                            <tr>
+                                <td>RunPod (Community)</td>
+                                <td class="price-small">$1.99</td>
+                                <td>Shared</td>
+                            </tr>
+                            <tr>
+                                <td>RunPod (Secure)</td>
+                                <td class="price-small">$2.39</td>
+                                <td>Dedicated</td>
+                            </tr>
+                            <tr>
+                                <td>Lambda Labs</td>
+                                <td class="price-small">$2.49-3.29</td>
+                                <td>PCIe vs SXM</td>
+                            </tr>
+                            <tr>
+                                <td>DataCrunch</td>
+                                <td class="price-small">$1.99</td>
+                                <td>European</td>
+                            </tr>
+                            <tr>
+                                <td>Google Cloud</td>
+                                <td class="price-small">~$3.00</td>
+                                <td>On-demand</td>
+                            </tr>
+                            <tr>
+                                <td>AWS</td>
+                                <td class="price-small">~$3.90</td>
+                                <td>On-demand</td>
+                            </tr>
+                            <tr>
+                                <td>Azure</td>
+                                <td class="price-small">~$6.98</td>
+                                <td>On-demand</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div>
+                    <h3>A100 & Consumer GPU Rates</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>GPU</th>
+                                <th>Price/hr Range</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>A100 80GB</strong></td>
+                                <td class="price-small">$0.66-1.99</td>
+                            </tr>
+                            <tr>
+                                <td><strong>A100 40GB</strong></td>
+                                <td class="price-small">$0.40-1.50</td>
+                            </tr>
+                            <tr class="highlight-row">
+                                <td><strong>RTX 5090</strong></td>
+                                <td class="price-small">$0.27-0.50</td>
+                            </tr>
+                            <tr>
+                                <td><strong>RTX 4090</strong></td>
+                                <td class="price-small">$0.18-0.40</td>
+                            </tr>
+                            <tr>
+                                <td><strong>RTX 3090</strong></td>
+                                <td class="price-small">$0.15-0.30</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3 style="margin-top: 30px;">Monthly Cost Estimates (24/7)</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>GPU</th>
+                                <th>Monthly (730 hrs)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>H100 (Budget)</td>
+                                <td class="price-small">$1,095</td>
+                            </tr>
+                            <tr>
+                                <td>H100 (Premium)</td>
+                                <td class="price-small">$2,555</td>
+                            </tr>
+                            <tr class="highlight-row">
+                                <td>A100 80GB</td>
+                                <td class="price-small">$1,095</td>
+                            </tr>
+                            <tr>
+                                <td>RTX 4090</td>
+                                <td class="price-small">$183</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Reference -->
+        <div class="section" id="quickref">
+            <h2>Quick Reference: Model to Hardware Mapping</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>Minimum Setup</th>
+                        <th>Recommended Setup</th>
+                        <th>Monthly Cloud Cost</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="highlight-row">
+                        <td><strong>GPT-OSS-20B</strong></td>
+                        <td>RTX 4060 Ti 16GB</td>
+                        <td>RTX 4090</td>
+                        <td>$183</td>
+                    </tr>
+                    <tr>
+                        <td><strong>GPT-OSS-120B</strong></td>
+                        <td>1x H100 80GB</td>
+                        <td>2x A100 80GB</td>
+                        <td>$1,095-2,190</td>
+                    </tr>
+                    <tr class="highlight-row">
+                        <td><strong>DeepSeek R1-7B</strong></td>
+                        <td>RTX 3060 12GB</td>
+                        <td>RTX 4060</td>
+                        <td>$110-150</td>
+                    </tr>
+                    <tr>
+                        <td><strong>DeepSeek R1-70B</strong></td>
+                        <td>2x RTX 4090</td>
+                        <td>1x A100 80GB</td>
+                        <td>$365-1,095</td>
+                    </tr>
+                    <tr>
+                        <td><strong>DeepSeek 671B</strong></td>
+                        <td>4x H100 (quant)</td>
+                        <td>8x H100</td>
+                        <td>$4,380-8,760</td>
+                    </tr>
+                    <tr class="highlight-row">
+                        <td><strong>Llama 3.3 8B</strong></td>
+                        <td>RTX 4060 Ti</td>
+                        <td>RTX 4090</td>
+                        <td>$183</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Llama 3.3 70B</strong></td>
+                        <td>2x RTX 4090</td>
+                        <td>2x A100 80GB</td>
+                        <td>$365-2,190</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Llama 3.3 405B</strong></td>
+                        <td>8x H100 (FP8)</td>
+                        <td>16x H100</td>
+                        <td>$8,760-17,520</td>
+                    </tr>
+                    <tr class="highlight-row">
+                        <td><strong>Qwen 2.5 7B</strong></td>
+                        <td>RTX 4060 8GB</td>
+                        <td>RTX 4070</td>
+                        <td>$150</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Qwen 2.5 72B</strong></td>
+                        <td>2x RTX 4090</td>
+                        <td>2x A100 80GB</td>
+                        <td>$365-2,190</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mixtral 8x7B</strong></td>
+                        <td>2x RTX 4090</td>
+                        <td>2x A100 40GB</td>
+                        <td>$365-1,460</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Quantization Quick Reference</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Memory Reduction</th>
+                        <th>Quality Impact</th>
+                        <th>Best Use Case</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>FP16/BF16</td>
+                        <td>0% (baseline)</td>
+                        <td>Full quality</td>
+                        <td>Production inference</td>
+                    </tr>
+                    <tr class="highlight-row">
+                        <td>FP8</td>
+                        <td>50%</td>
+                        <td>Minimal (&lt;1% loss)</td>
+                        <td>H100/H200 inference</td>
+                    </tr>
+                    <tr>
+                        <td>INT8</td>
+                        <td>50%</td>
+                        <td>Minor (1-2% loss)</td>
+                        <td>Balanced</td>
+                    </tr>
+                    <tr class="highlight-row">
+                        <td>4-bit (Q4_K_M)</td>
+                        <td>75%</td>
+                        <td>Acceptable (3-5% loss)</td>
+                        <td>Consumer hardware</td>
+                    </tr>
+                    <tr>
+                        <td>3-bit</td>
+                        <td>81%</td>
+                        <td>Noticeable (5-10% loss)</td>
+                        <td>Extreme memory constraints</td>
+                    </tr>
+                    <tr>
+                        <td>2-bit</td>
+                        <td>87.5%</td>
+                        <td>Significant (10%+ loss)</td>
+                        <td>Not recommended</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Best Practices -->
+        <div class="section">
+            <h2>Best Practices</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <h4>Memory Optimization</h4>
+                    <ul>
+                        <li>Use quantization (INT4/INT8) when VRAM limited</li>
+                        <li>Enable Flash Attention 2 for efficiency</li>
+                        <li>Use gradient checkpointing for fine-tuning</li>
+                        <li>Batch inference requests together</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>Fine-tuning Tips</h4>
+                    <ul>
+                        <li>Use LoRA/QLoRA (10-100x less VRAM)</li>
+                        <li>Learning rates: 1e-4 to 5e-5</li>
+                        <li>DeepSpeed ZeRO for multi-GPU</li>
+                        <li>Monitor GPU with nvidia-smi</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>Inference Optimization</h4>
+                    <ul>
+                        <li>Use vLLM or TGI (2-5x faster)</li>
+                        <li>Enable KV-cache optimization</li>
+                        <li>Implement request batching</li>
+                        <li>Use continuous batching</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>Cost Optimization</h4>
+                    <ul>
+                        <li>Spot instances (60-80% savings)</li>
+                        <li>Scale down during off-hours</li>
+                        <li>Committed use discounts</li>
+                        <li>Use budget cloud providers</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sources -->
+        <div class="section">
+            <h2>Sources & References</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <h4>OpenAI</h4>
+                    <ul>
+                        <li><a href="https://openai.com/api/pricing/" style="color: #00d4ff;">OpenAI API Pricing</a></li>
+                        <li><a href="https://openai.com/index/gpt-5-1-for-developers/" style="color: #00d4ff;">GPT-5.1 for Developers</a></li>
+                        <li><a href="https://openai.com/index/introducing-gpt-5-2/" style="color: #00d4ff;">GPT-5.2 Release</a></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>DeepSeek & Llama</h4>
+                    <ul>
+                        <li><a href="https://github.com/deepseek-ai/DeepSeek-V3" style="color: #00d4ff;">DeepSeek-V3 GitHub</a></li>
+                        <li><a href="https://huggingface.co/blog/llama31" style="color: #00d4ff;">Llama 3.1 405B Guide</a></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>Cloud Pricing</h4>
+                    <ul>
+                        <li><a href="https://www.runpod.io/pricing" style="color: #00d4ff;">RunPod Pricing</a></li>
+                        <li><a href="https://lambda.ai/pricing" style="color: #00d4ff;">Lambda AI Pricing</a></li>
+                        <li><a href="https://getdeploying.com/gpus" style="color: #00d4ff;">GPU Price Comparison</a></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>Hardware Guides</h4>
+                    <ul>
+                        <li><a href="https://intuitionlabs.ai/articles/nvidia-ai-gpu-pricing-guide" style="color: #00d4ff;">NVIDIA GPU Pricing Guide</a></li>
+                        <li><a href="https://introl.com/blog/local-llm-hardware-pricing-guide-2025" style="color: #00d4ff;">Local LLM Hardware Guide</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <footer style="text-align: center; padding: 30px; color: #666;">
+            <p>Fomoa Cloud Infrastructure Documentation | Last Updated: January 2026</p>
+            <p style="margin-top: 10px;">Spot/preemptible instances can reduce cloud costs by 60-80%</p>
+        </footer>
+    </div>
+</body>
+</html>

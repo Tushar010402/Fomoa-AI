@@ -1,0 +1,10 @@
+#!/bin/bash
+
+TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJjbWszNXF1anUwMDAwdXZxdWx5MzZ2a2tqIiwiZW1haWwiOiJ0dXNoYXJhZ3Jhd2FsMDUyNDFAZ21haWwuY29tIiwicm9sZSI6InVzZXIiLCJpYXQiOjE3Njc5MTAzODIsImV4cCI6MTc2NzkxMzk4Mn0.yxSm_6b0EFFPFQ_bqd4TdvPIbmSe7Mg71mrR2C6a4BQ"
+
+echo "Testing PPT Generator Preview (PUT)..."
+curl -s -X PUT http://localhost:3000/api/generate/ppt \
+  -H "Content-Type: application/json" \
+  -H "Cookie: auth-token=${TOKEN}" \
+  -d '{"topic": "Introduction to Artificial Intelligence", "slideCount": 6, "style": "professional"}' \
+  --max-time 120

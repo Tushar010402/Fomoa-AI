@@ -1,0 +1,8 @@
+node_modules/
+.next/
+.env
+.env.backup
+.env.local
+logs/
+prisma/data/
+*.log
